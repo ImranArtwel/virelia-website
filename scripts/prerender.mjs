@@ -32,9 +32,11 @@ for (const page of pages) {
   if (page.path === '/') {
     writeFileSync(resolve(root, 'dist/index.html'), html)
   } else {
-    const dir = resolve(root, 'dist' + page.path)
-    mkdirSync(dir, { recursive: true })
-    writeFileSync(resolve(dir, 'index.html'), html)
+    // Write /foo as foo.html (not foo/index.html) so Netlify serves /foo with a 200
+    // instead of 301-redirecting to /foo/, which would contradict the canonical URLs.
+    const file = resolve(root, 'dist' + page.path + '.html')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, html)
   }
 }
 
